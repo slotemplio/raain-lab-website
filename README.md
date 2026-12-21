@@ -4,6 +4,8 @@ Static site for the RAAIN Lab at the University of Vermont (plain HTML, CSS and 
 
 ## How updates go live
 
+The site is currently uploaded by hand with Cyberduck. The automatic upload described below is turned off (it only runs from the Actions tab).
+
 1. Changes are made on a branch and proposed as a pull request.
 2. When the pull request is merged into `main`, the **Deploy website** workflow uploads the site to the lab's web server over SFTP.
 3. You can also re-run the upload any time from the **Actions** tab > **Deploy website** > **Run workflow**.

@@ -1,5 +1,7 @@
 name: Diagnose server connection
-on: workflow_dispatch
+on:
+  push:
+    branches: [diag-connection]
 jobs:
   diag:
     runs-on: ubuntu-latest

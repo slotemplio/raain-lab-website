@@ -664,3 +664,25 @@ section { padding: 72px 0; }
 .footer-partner { display: inline-flex; align-items: center; gap: 12px; margin-top: 18px; }
 .footer-partner img { height: 56px; width: auto; background: #fff; border-radius: 6px; padding: 6px 10px; }
 .partner-band { padding: 32px 0; }
+
+/* ---------- Newsletter sign-up ---------- */
+.newsletter-signup-link { margin-top: 18px; text-align: center; color: var(--ink-soft); }
+.newsletter-signup-link a { font-weight: 600; }
+.nl-signup { margin-top: 48px; padding: 28px; text-align: center; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+.nl-signup p { color: var(--ink-soft); }
+.newsletter-signup-card {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 32px;
+  align-items: center;
+  padding: 32px;
+  background: var(--cream-warm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  scroll-margin-top: 90px;
+}
+.newsletter-signup-card p { color: var(--ink-soft); }
+.newsletter-signup-card .hero-ctas { margin-top: 18px; }
+.newsletter-signup-thumb img { width: 100%; border-radius: 10px; background: #fff; box-shadow: var(--shadow); }
+@media (max-width: 860px) { .newsletter-signup-card { grid-template-columns: 1fr; padding: 24px; } }

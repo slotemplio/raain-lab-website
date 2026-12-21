@@ -710,3 +710,26 @@ a.media-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); 
 .media-type { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--clay); }
 .media-note { font-size: 0.9rem; color: var(--ink-soft); }
 @media (max-width: 520px) { .media-card { grid-template-columns: 1fr; } }
+
+/* ---------- Study recruiting callout ---------- */
+.study-callout-wrap { padding: 40px 0 0; }
+.study-callout-wrap + section { padding-top: 48px; }
+.study-callout {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 28px;
+  align-items: center;
+  padding: 24px 28px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--forest);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.study-callout-thumb img { width: 100%; border-radius: 8px; box-shadow: var(--shadow); }
+.study-callout h3 { margin: 6px 0 8px; }
+.study-callout p { color: var(--ink-soft); margin-bottom: 14px; }
+@media (max-width: 600px) {
+  .study-callout { grid-template-columns: 1fr; }
+  .study-callout-thumb { max-width: 180px; }
+}

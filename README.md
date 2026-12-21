@@ -18,6 +18,7 @@ Set under **Settings > Secrets and variables > Actions**:
 | --- | --- |
 | `SFTP_HOST` | Server address, as in Cyberduck |
 | `SFTP_USERNAME` | Login name |
-| `SFTP_PASSWORD` | Login password |
+| `SFTP_KEY` | Private SSH key for uploads (its public half is in `~/.ssh/authorized_keys` on the server). Needed because UVM asks for Duo on off-campus password logins. |
+| `SFTP_PASSWORD` | Login password (only used if `SFTP_KEY` is not set) |
 | `SFTP_REMOTE_PATH` | Folder on the server that holds `index.html` |
 | `SFTP_PORT` | Optional, defaults to 22 |

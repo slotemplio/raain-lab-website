@@ -2,7 +2,10 @@ name: Deploy website
 
 # Uploads the site to the lab's web server over SFTP whenever main changes.
 # Server login details live in repository secrets (Settings > Secrets and variables > Actions):
-#   SFTP_HOST, SFTP_USERNAME, SFTP_PASSWORD, SFTP_REMOTE_PATH, and optionally SFTP_PORT (default 22).
+#   SFTP_HOST, SFTP_USERNAME, SFTP_REMOTE_PATH, optionally SFTP_PORT (default 22),
+#   and SFTP_KEY (a private SSH key whose public half is in the server's ~/.ssh/authorized_keys).
+#   UVM's silk/w3 server asks for Duo on off-campus password logins, so a key is required there;
+#   SFTP_PASSWORD is only used when no SFTP_KEY is set.
 on:
   push:
     branches: [main]
@@ -22,10 +25,11 @@ jobs:
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_KEY: ${{ secrets.SFTP_KEY }}
           SFTP_REMOTE_PATH: ${{ secrets.SFTP_REMOTE_PATH }}
         run: |
-          if [ -z "$SFTP_HOST" ] || [ -z "$SFTP_USERNAME" ] || [ -z "$SFTP_PASSWORD" ] || [ -z "$SFTP_REMOTE_PATH" ]; then
-            echo "::warning::Deploy skipped: add SFTP_HOST, SFTP_USERNAME, SFTP_PASSWORD and SFTP_REMOTE_PATH as repository secrets."
+          if [ -z "$SFTP_HOST" ] || [ -z "$SFTP_USERNAME" ] || [ -z "$SFTP_REMOTE_PATH" ] || { [ -z "$SFTP_KEY" ] && [ -z "$SFTP_PASSWORD" ]; }; then
+            echo "::warning::Deploy skipped: add SFTP_HOST, SFTP_USERNAME, SFTP_REMOTE_PATH and SFTP_KEY (or SFTP_PASSWORD) as repository secrets."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -44,13 +48,26 @@ jobs:
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
           SFTP_PORT: ${{ secrets.SFTP_PORT }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_KEY: ${{ secrets.SFTP_KEY }}
           LFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           SFTP_REMOTE_PATH: ${{ secrets.SFTP_REMOTE_PATH }}
         # Uploads new and changed files only. Files on the server that are not in
         # this repository are left alone (no --delete), so nothing is removed remotely.
         run: |
-          lftp -p "${SFTP_PORT:-22}" -u "$SFTP_USERNAME" --env-password "sftp://$SFTP_HOST" -e "
-            set sftp:auto-confirm yes;
+          PORT="${SFTP_PORT:-22}"
+          if [ -n "$SFTP_KEY" ]; then
+            install -m 700 -d ~/.ssh
+            printf '%s\n' "$SFTP_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            ssh-keyscan -p "$PORT" -H "$SFTP_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+            CONNECT="set sftp:connect-program 'ssh -a -x -i $HOME/.ssh/deploy_key -o BatchMode=yes -o IdentitiesOnly=yes -o PreferredAuthentications=publickey';"
+            LOGIN=(-u "$SFTP_USERNAME,")
+          else
+            CONNECT="set sftp:auto-confirm yes;"
+            LOGIN=(-u "$SFTP_USERNAME" --env-password)
+          fi
+          lftp -p "$PORT" "${LOGIN[@]}" "sftp://$SFTP_HOST" -e "
+            $CONNECT
             set net:max-retries 2;
             set net:timeout 30;
             mirror --reverse --verbose --only-newer --no-perms \

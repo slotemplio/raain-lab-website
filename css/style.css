@@ -662,5 +662,5 @@ section { padding: 72px 0; }
 .home-partner img { height: 64px; width: auto; }
 .home-partner p { margin: 0; max-width: 52ch; color: var(--ink-soft); }
 .footer-partner { display: inline-flex; align-items: center; gap: 12px; margin-top: 18px; }
-.footer-partner img { height: 40px; width: auto; background: #fff; border-radius: 6px; padding: 6px 10px; }
+.footer-partner img { height: 56px; width: auto; background: #fff; border-radius: 6px; padding: 6px 10px; }
 .partner-band { padding: 32px 0; }

@@ -1,0 +1,14 @@
+name: Diagnose server connection
+on: workflow_dispatch
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          H: ${{ secrets.SFTP_HOST }}
+          P: ${{ secrets.SFTP_PORT }}
+        run: |
+          echo "host length: ${#H}; host has spaces: $( [[ "$H" =~ [[:space:]] ]] && echo yes || echo no ); has scheme: $( [[ "$H" == *://* ]] && echo yes || echo no )"
+          getent hosts "$H" && echo "DNS ok" || echo "DNS failed"
+          timeout 15 bash -c "exec 3<>/dev/tcp/$H/${P:-22}; head -c 64 <&3" && echo "TCP ok" || echo "TCP failed (port closed or blocked off campus)"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=15 -o PreferredAuthentications=none -v "nobody@$H" -p "${P:-22}" 2>&1 | grep -iE "Authentications that can continue|Connection|banner|timed out" | head -5 || true

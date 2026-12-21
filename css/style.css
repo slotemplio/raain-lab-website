@@ -733,3 +733,4 @@ a.media-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); 
   .study-callout { grid-template-columns: 1fr; }
   .study-callout-thumb { max-width: 180px; }
 }
+.grid .study-callout { grid-template-columns: 120px 1fr; padding: 24px; }
